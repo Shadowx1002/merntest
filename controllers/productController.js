@@ -59,7 +59,7 @@ export async function deleteProducts(req,res){
 
     }
     try{
-            await Product.deleteOne({productID:req.params.productID})
+            await Product.deleteOne({productId:req.params.productID})
             res.json({
                 message: "Product deleted successfully"
             })
@@ -71,3 +71,69 @@ export async function deleteProducts(req,res){
     }
 }
 
+export async function updateProduct(req,res){
+        if(!isAdmin(req)){
+        res.status(403).json(
+            {
+                message: "You need to be admin to update products"
+            }
+        )
+        return
+
+    }
+    //update product code here
+    const productID=req.params.productID;
+    const updatingData=req.body;                
+
+    try{
+            await Product.updateOne(
+                {
+                    productId:productID
+                },
+                updatingData
+            )
+            res.json({
+                message: "Product updated successfully"
+            })  
+
+    }catch(err){
+        res.status(500).json({
+            message: err.message
+        })
+
+    }
+
+}
+
+export async function getProductbyid(req,res){
+
+    const productId=req.params.productID;
+    
+    try{
+        const product=await Product.findOne({productId:productId});
+        if(product==null){
+            res.status(404).json({
+                message: "Product not found"
+            })      
+            return
+        }
+        if(product.isAvailable){
+            res.json(product)
+        }else{
+            if(!isAdmin(req)){
+                res.status(404).json({
+                message: "Product not found"
+
+            }) 
+            
+            return
+            }else{
+                res.json(product)
+            }
+        }
+
+    }
+    catch(err){
+
+    }   
+}

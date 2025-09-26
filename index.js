@@ -4,8 +4,12 @@ import mongoose from "mongoose";
 import productRouter from "./routes/productroutes.js";
 import userRouter from "./routes/userRoutes.js";
 import jwt from "jsonwebtoken";
+import cors from 'cors';
+import dotenv from 'dotenv';
+dotenv.config();
 
 const app = express();
+app.use(cors())
 app.use(bodyParser.json());
 
 app.use((req, res, next) => {
@@ -28,16 +32,15 @@ app.use((req, res, next) => {
 });
 
 mongoose
-  .connect(
-    "mongodb+srv://admin:1234@cluster0.sg6hl.mongodb.net/newdb?retryWrites=true&w=majority&appName=Cluster0"
-  )
+  .connect(process.env.MONGODB_URL)
   .then(() => {
     console.log("Connected to MongoDB");
   })
   .catch(() => {
     console.log("Failed to connect to MongoDB");
   });
-
+app.use("/products", productRouter);
+app.use("/users", userRouter);
 
 app.listen(3001, () => {
   console.log("Server is running on port 3001");
